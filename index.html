@@ -4,60 +4,119 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NaturalFix">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>NaturalFix</title>
 <style>
-  :root{--bg:#111;--card:#1c1c1e;--text:#f2f2f7;--muted:#8e8e93;--accent:#0a84ff}
+  :root{--grad:linear-gradient(135deg,#8b5cf6 0%,#3b82f6 55%,#22d3ee 100%);--glass:rgba(255,255,255,.09)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,sans-serif;
-    padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px)}
-  h1{font-size:22px;margin:16px 0 4px}
-  .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
-  .tabs{display:flex;gap:8px;margin-bottom:14px}
-  .tab{flex:1;padding:10px;border:0;border-radius:10px;background:var(--card);color:var(--muted);font-size:16px}
-  .tab.active{background:var(--accent);color:#fff}
-  .stage{background:var(--card);border-radius:14px;min-height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  canvas{max-width:100%;max-height:60vh;display:none}
-  .empty{color:var(--muted);padding:40px 20px;text-align:center}
-  .controls{margin-top:14px;display:none;flex-direction:column;gap:12px}
-  .row{display:flex;align-items:center;gap:10px}
-  .row input[type=range]{flex:1}
-  button.btn,label.btn{display:block;width:100%;text-align:center;padding:14px;border:0;border-radius:12px;
-    background:var(--accent);color:#fff;font-size:16px;font-weight:600}
-  button.sec{background:var(--card);color:var(--text)}
-  input[type=file]{display:none}
-  .note{color:var(--muted);font-size:12px;margin-top:10px}
-  .hidden{display:none!important}
+  html,body{margin:0;background:#000}
+  body{min-height:100vh;min-height:100dvh;color:#fff;display:flex;justify-content:center;
+    font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  button,label{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;font-family:inherit}
+  .app{width:100%;max-width:520px;display:flex;flex-direction:column;min-height:inherit}
+
+  /* topo */
+  .top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-.3px}
+  .logo i{width:26px;height:26px;border-radius:9px;background:var(--grad);display:flex;align-items:center;
+    justify-content:center;font-style:normal;font-size:13px}
+  .seg{display:flex;padding:3px;border-radius:999px;background:var(--glass)}
+  .seg button{border:0;background:transparent;color:rgba(255,255,255,.6);padding:7px 16px;border-radius:999px;
+    font-size:14px;font-weight:600}
+  .seg button.active{background:#fff;color:#000}
+
+  /* área da imagem */
+  .stage{position:relative;flex:1;min-height:320px;margin:4px 12px 0;border-radius:30px;overflow:hidden;
+    background:radial-gradient(120% 80% at 50% 0%,#1b1730 0%,#0b0b0f 60%);
+    display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.06)}
+  canvas{display:none;max-width:100%;max-height:58vh;max-height:58dvh;border-radius:18px}
+  .empty{text-align:center;padding:32px 28px}
+  .orb{width:84px;height:84px;border-radius:50%;margin:0 auto 22px;background:var(--grad);display:flex;
+    align-items:center;justify-content:center;font-size:34px;box-shadow:0 12px 40px rgba(99,102,241,.45)}
+  .empty h2{margin:0 0 8px;font-size:26px;letter-spacing:-.6px}
+  .empty p{margin:0;color:rgba(255,255,255,.55);font-size:15px;line-height:1.45}
+  .chip{display:none;position:absolute;top:14px;left:14px;padding:7px 12px;border-radius:999px;font-size:12px;
+    font-weight:600;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.12)}
+  body.loaded .chip{display:block}
+
+  /* painel de controles */
+  .panel{margin:12px;padding:16px;border-radius:30px;background:rgba(28,28,32,.75);
+    -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.08)}
+  .intensity{display:none;margin-bottom:16px}
+  body.loaded .intensity{display:block}
+  .int-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;margin-bottom:6px}
+  .int-head span{color:rgba(255,255,255,.55);font-weight:500}
+  .int-head b{background:var(--glass);padding:3px 10px;border-radius:999px;font-size:13px;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;
+    background:linear-gradient(90deg,#8b5cf6,#22d3ee var(--p,70%),rgba(255,255,255,.18) var(--p,70%))}
+  input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:rgba(255,255,255,.18)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+    margin-top:-10.5px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0}
+
+  .row{display:flex;gap:8px}
+  .btn{height:52px;border:0;border-radius:17px;padding:0 18px;font-size:15px;font-weight:600;color:#fff;
+    background:var(--glass);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap}
+  .btn:active{transform:scale(.97);opacity:.9}
+  .btn input{display:none}
+  .btn small{font-size:inherit}
+  .primary{background:var(--grad);flex:1;box-shadow:0 8px 24px rgba(59,130,246,.35)}
+  .btn:disabled{opacity:.5}
+
+  .pick{flex:1;height:58px;background:var(--grad);font-size:17px;box-shadow:0 8px 24px rgba(59,130,246,.35)}
+  .pick .when-loaded{display:none}
+  body.loaded .pick{flex:none;height:52px;background:var(--glass);font-size:15px;box-shadow:none}
+  body.loaded .pick .when-empty{display:none}
+  body.loaded .pick .when-loaded{display:inline}
+
+  .needs-media,#playBtn{display:none}
+  body.loaded .needs-media{display:flex}
+  body.loaded[data-mode="video"] #playBtn{display:flex}
+  .note{display:none;margin:12px 4px 0;color:rgba(255,255,255,.45);font-size:12px;line-height:1.4;text-align:center}
+  body.loaded[data-mode="video"] .note{display:block}
 </style>
 </head>
-<body>
-<h1>NaturalFix</h1>
-<p class="sub">Melhora luz e cor com efeito natural. Tudo roda no seu aparelho.</p>
+<body data-mode="photo">
+<div class="app">
+  <div class="top">
+    <div class="logo"><i>✦</i>NaturalFix</div>
+    <div class="seg">
+      <button class="active" id="tabPhoto">Foto</button>
+      <button id="tabVideo">Vídeo</button>
+    </div>
+  </div>
 
-<div class="tabs">
-  <button class="tab active" id="tabPhoto">📷 Foto</button>
-  <button class="tab" id="tabVideo">🎬 Vídeo</button>
+  <div class="stage">
+    <div class="empty" id="empty"></div>
+    <canvas id="canvas"></canvas>
+    <div class="chip">✦ Auto · <span id="hudInt">70%</span></div>
+  </div>
+  <video id="video" playsinline style="display:none"></video>
+
+  <div class="panel">
+    <div class="intensity">
+      <div class="int-head"><span>Intensidade</span><b id="intVal">70%</b></div>
+      <input type="range" id="intensity" min="0" max="100" value="70" style="--p:70%">
+    </div>
+    <div class="row">
+      <label class="btn pick" id="pickLabel">
+        <span class="when-empty">＋ <span id="pickText">Escolher foto</span></span><span class="when-loaded">Trocar</span>
+        <input type="file" id="fileInput" accept="image/*">
+      </label>
+      <button class="btn needs-media" id="holdOrig">Original</button>
+      <button class="btn" id="playBtn"><b>▶</b></button>
+      <button class="btn primary needs-media" id="saveBtn"><small>Salvar</small></button>
+    </div>
+    <div class="note" id="videoNote">Segure “Original” para comparar. A exportação do vídeo acontece em tempo real: mantenha a tela ligada até terminar (máx. 1280 px).</div>
+  </div>
 </div>
-
-<div class="stage">
-  <div class="empty" id="empty">Escolha uma foto ou vídeo para começar.</div>
-  <canvas id="canvas"></canvas>
-</div>
-<video id="video" playsinline style="display:none"></video>
-
-<div class="controls" id="controls">
-  <div class="row"><span>Intensidade</span><input type="range" id="intensity" min="0" max="100" value="70"><span id="intVal">70%</span></div>
-  <button class="btn sec" id="holdOrig">Segure para ver o original</button>
-  <button class="btn sec hidden" id="playBtn">▶ Reproduzir</button>
-  <button class="btn" id="saveBtn">Salvar / Compartilhar</button>
-  <div class="note hidden" id="videoNote">A exportação do vídeo acontece em tempo real: mantenha a tela ligada até terminar. Resolução máxima: 1280 px.</div>
-</div>
-
-<label class="btn" style="margin-top:14px" id="pickLabel">Escolher foto
-  <input type="file" id="fileInput" accept="image/*">
-</label>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -189,14 +248,14 @@ function loop(){
   requestAnimationFrame(loop);
 }
 function togglePlay(){
-  if(video.paused){ video.play(); playing=true; $('#playBtn').textContent='⏸ Pausar'; loop(); }
-  else { video.pause(); playing=false; $('#playBtn').textContent='▶ Reproduzir'; }
+  if(video.paused){ video.play(); playing=true; $('#playBtn b').textContent='⏸'; loop(); }
+  else { video.pause(); playing=false; $('#playBtn b').textContent='▶'; }
 }
-video.addEventListener('ended',()=>{ playing=false; $('#playBtn').textContent='▶ Reproduzir'; });
+video.addEventListener('ended',()=>{ playing=false; $('#playBtn b').textContent='▶'; });
 
 async function exportVideo(){
   if(!window.MediaRecorder){ alert('Seu navegador não suporta exportar vídeo. Atualize o iOS (14.5 ou superior).'); return; }
-  const btn=$('#saveBtn'); btn.disabled=true; btn.textContent='Exportando… não feche a tela';
+  const btn=$('#saveBtn'), lbl=$('#saveBtn small'); btn.disabled=true; lbl.textContent='GRAVANDO…';
   const stream=canvas.captureStream(30);
   try{
     const vs=video.captureStream?video.captureStream():null;
@@ -211,7 +270,7 @@ async function exportVideo(){
     const type=recorder.mimeType||'video/mp4';
     const blob=new Blob(chunks,{type});
     await shareOrDownload(blob, 'naturalfix.'+(type.includes('mp4')?'mp4':'webm'));
-    btn.disabled=false; btn.textContent='Salvar / Compartilhar';
+    btn.disabled=false; lbl.textContent='SALVAR';
   };
   video.pause(); video.currentTime=0; frameCount=0;
   await new Promise(r=>{ video.onseeked=()=>{video.onseeked=null;r();}; });
@@ -236,26 +295,32 @@ function savePhoto(){
 }
 
 /* ---------- Interface ---------- */
+function emptyHTML(m){
+  const p = m==='photo';
+  return '<div class="orb">'+(p?'✦':'▶')+'</div><h2>'+(p?'Fotos mais naturais':'Vídeos mais naturais')+'</h2>'+
+         '<p>Luz e cor corrigidas automaticamente, direto no seu iPhone.</p>';
+}
 function showUI(){
-  $('#empty').classList.add('hidden'); canvas.style.display='block';
-  $('#controls').style.display='flex';
-  $('#playBtn').classList.toggle('hidden',mode!=='video');
-  $('#videoNote').classList.toggle('hidden',mode!=='video');
+  $('#empty').style.display='none'; canvas.style.display='block';
+  document.body.classList.add('loaded');
 }
 function setMode(m){
   mode=m; playing=false; video.pause();
+  document.body.dataset.mode=m;
+  document.body.classList.remove('loaded');
   $('#tabPhoto').classList.toggle('active',m==='photo');
   $('#tabVideo').classList.toggle('active',m==='video');
   $('#fileInput').accept=m==='photo'?'image/*':'video/*';
-  $('#pickLabel').firstChild.textContent=m==='photo'?'Escolher foto':'Escolher vídeo';
-  $('#empty').classList.remove('hidden'); canvas.style.display='none'; $('#controls').style.display='none';
-  $('#empty').textContent='Escolha '+(m==='photo'?'uma foto':'um vídeo')+' para começar.';
+  $('#pickText').textContent=m==='photo'?'Escolher foto':'Escolher vídeo';
+  $('#empty').innerHTML=emptyHTML(m); $('#empty').style.display='';
+  canvas.style.display='none';
   photoSrc=null;
 }
+$('#empty').innerHTML=emptyHTML('photo');
 $('#tabPhoto').onclick=()=>setMode('photo');
 $('#tabVideo').onclick=()=>setMode('video');
 $('#fileInput').onchange=e=>{ const f=e.target.files[0]; if(!f) return; mode==='photo'?loadPhoto(f):loadVideo(f); e.target.value=''; };
-$('#intensity').oninput=e=>{ intensity=e.target.value/100; $('#intVal').textContent=e.target.value+'%'; if(!playing) scheduleRender(); };
+$('#intensity').oninput=e=>{ intensity=e.target.value/100; $('#hudInt').textContent=$('#intVal').textContent=e.target.value+'%'; e.target.style.setProperty('--p',e.target.value+'%'); if(!playing) scheduleRender(); };
 $('#playBtn').onclick=togglePlay;
 $('#saveBtn').onclick=()=>mode==='photo'?savePhoto():exportVideo();
 
